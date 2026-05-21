@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard X AI</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: rgba(12, 28, 55, 0.65);
+      --surface-strong: rgba(10, 22, 44, 0.92);
+      --cyan: #0ff6ff;
+      --blue: #31b7ff;
+      --violet: #7c60ff;
+      --text: #e7f7ff;
+      --text-soft: rgba(231, 247, 255, 0.72);
+      --accent: #74f3ff;
+      --danger: #ff3366;
+      --success: #64ffb0;
+      --shadow: 0 32px 120px rgba(2, 10, 27, 0.45);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(33, 206, 255, 0.12), transparent 18%),
+        radial-gradient(circle at 20% 20%, rgba(77, 255, 227, 0.05), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #031028 45%, #060b18 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .page-shell {
+      position: relative;
+      overflow: hidden;
+      padding: 32px 24px 48px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .page-shell::before,
+    .page-shell::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(0, 255, 255, 0.16), transparent 36%);
+      opacity: 0.28;
+      filter: blur(48px);
+    }
+    .page-shell::after {
+      opacity: 0.08;
+      transform: translateY(24px);
+    }
+    .top-bar {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      justify-content: space-between;
+      z-index: 2;
+      position: relative;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(8, 20, 38, 0.82);
+      border: 1px solid rgba(94, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      box-shadow: inset 0 0 18px rgba(0, 255, 255, 0.16);
+      color: var(--accent);
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .brand-pill span {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #0ff6ff, #00a3ff);
+      box-shadow: 0 0 14px rgba(0, 255, 255, 0.4);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding: 40px;
+      border-radius: 32px;
+      background: rgba(10, 24, 42, 0.82);
+      border: 1px solid rgba(86, 222, 255, 0.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(26px);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(120deg, rgba(255,255,255,0.08), transparent 35%, rgba(0,255,255,0.08));
+      pointer-events: none;
+    }
+    .hero-copy h1 {
+      font-size: clamp(3rem, 5vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #7cfbff, #33b6ff 42%, #b1d7ff);
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(90, 255, 255, 0.26);
+      max-width: 12ch;
+    }
+    .hero-copy p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      max-width: 680px;
+      color: var(--text-soft);
+      position: relative;
+      z-index: 2;
+    }
+    .typewriter {
+      display: inline-block;
+      position: relative;
+      color: var(--cyan);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .typewriter::after {
+      content: "|";
+      margin-left: 6px;
+      opacity: 0.8;
+      animation: blink 0.86s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 160px;
+      gap: 10px;
+      padding: 16px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(64, 232, 255, 0.22);
+      background: rgba(1, 13, 35, 0.78);
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(20px);
+    }
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(0, 255, 255, 0.2);
+      background: rgba(2, 29, 56, 0.94);
+    }
+    .button.primary {
+      background: linear-gradient(120deg, rgba(7, 80, 134, 0.98), rgba(4, 110, 163, 0.95));
+      border-color: rgba(97, 255, 255, 0.4);
+    }
+    .hero-panel {
+      display: grid;
+      gap: 22px;
+      position: relative;
+      padding: 28px;
+      border-radius: 32px;
+      background: rgba(3, 13, 32, 0.9);
+      border: 1px solid rgba(37, 180, 255, 0.12);
+      backdrop-filter: blur(26px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.14), transparent 22%);
+      pointer-events: none;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .panel-header span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-header span::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #00f2ff, #006cff);
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.35);
+    }
+    .terminal-box {
+      background: rgba(1, 10, 24, 0.9);
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid rgba(81, 204, 255, 0.12);
+      box-shadow: inset 0 0 16px rgba(0, 255, 255, 0.07);
+      max-height: 340px;
+      overflow: hidden;
+      position: relative;
+    }
+    .terminal-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.08) 40%, transparent 100%);
+    }
+    .terminal-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: var(--text-soft);
+      opacity: 0.92;
+      display: block;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .terminal-line span {
+      color: #89f9ff;
+    }
+    .terminal-line .status {
+      color: #70ff7a;
+    }
+    .scan-ring {
+      position: absolute;
+      width: 188px;
+      height: 188px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(0, 255, 255, 0.22);
+      box-shadow: 0 0 80px rgba(0, 255, 255, 0.14);
+      animation: pulse 4s linear infinite;
+      pointer-events: none;
+    }
+    .scan-ring:nth-child(2) { width: 248px; height: 248px; animation-delay: 0.4s; }
+    .scan-ring:nth-child(3) { width: 308px; height: 308px; animation-delay: 0.8s; }
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.45; }
+      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.14; }
+      100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.45; }
+    }
+    .dashboard {
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-bottom: 34px;
+    }
+    .card {
+      position: relative;
+      min-height: 180px;
+      border-radius: 30px;
+      padding: 24px;
+      background: rgba(4, 18, 42, 0.76);
+      border: 1px solid rgba(79, 227, 255, 0.12);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(109, 255, 254, 0.08), transparent 24%);
+      pointer-events: none;
+    }
+    .card h3 {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      margin-bottom: 16px;
+    }
+    .card .value {
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+      color: #e9fbff;
+    }
+    .progress {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.06);
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: inherit;
+      background-image: linear-gradient(90deg, rgba(0,255,255,0.85), rgba(24, 169, 255, 0.9));
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.26);
+      width: 0;
+      transition: width 1.4s ease;
+    }
+    .progress-note {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+    .scanner-wrap,
+    .intelligence-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-bottom: 34px;
+    }
+    .scanner-card,
+    .intelligence-card,
+    .quiz-card {
+      position: relative;
+      border-radius: 34px;
+      background: rgba(6, 16, 34, 0.82);
+      border: 1px solid rgba(46, 170, 255, 0.16);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+    }
+    .scanner-card::before,
+    .intelligence-card::before,
+    .quiz-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 10%, rgba(0, 255, 255, 0.08), transparent 20%);
+      pointer-events: none;
+    }
+    .scanner-card h2,
+    .intelligence-card h2,
+    .quiz-card h2 {
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+    .scanner-card p {
+      color: var(--text-soft);
+      margin-bottom: 20px;
+      font-size: 0.98rem;
+      line-height: 1.8;
+    }
+    .scanner-input {
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px 22px;
+      background: rgba(4, 12, 26, 0.82);
+      border: 1px solid rgba(96, 203, 255, 0.14);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.24s ease, box-shadow 0.24s ease;
+      margin-bottom: 18px;
+    }
+    .scanner-input:focus {
+      border-color: rgba(0, 255, 255, 0.55);
+      box-shadow: 0 0 0 4px rgba(0, 255, 255, 0.08);
+    }
+    .scanner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .scanner-actions .button {
+      min-width: 140px;
+    }
+    .scan-status {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .status-pill {
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0,0,0,0.14);
+      color: var(--text-soft);
+      font-size: 0.96rem;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 176px;
+    }
+    .status-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
+    }
+    .result-card {
+      border-radius: 24px;
+      padding: 20px;
+      background: rgba(2, 14, 33, 0.96);
+      border: 1px solid rgba(91, 255, 190, 0.12);
+      box-shadow: inset 0 0 28px rgba(18, 95, 151, 0.12);
+      min-height: 120px;
+      display: grid;
+      gap: 12px;
+    }
+    .result-card .result-label {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+    }
+    .result-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .result-tier.safe { color: #6cff99; }
+    .result-tier.warning { color: #f0c84b; }
+    .result-tier.critical { color: #ff6d84; }
+    .result-reason {
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+    .advanced-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .intelligence-feed,
+    .quiz-panel {
+      border-radius: 28px;
+      padding: 22px;
+      background: rgba(7, 15, 33, 0.84);
+      border: 1px solid rgba(67, 180, 255, 0.12);
+    }
+    .feed-list {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .feed-item {
+      display:flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(2, 11, 26, 0.86);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .feed-item strong { color: var(--cyan); }
+    .feed-item span { color: var(--text-soft); font-size: 0.94rem; }
+    .quiz-panel p {
+      color: var(--text-soft);
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+    .quiz-tracker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(7, 16, 32, 0.9);
+      border: 1px solid rgba(71, 212, 255, 0.16);
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+    .quiz-celebration {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(6, 25, 48, 0.94);
+      border: 1px solid rgba(76, 248, 255, 0.18);
+      color: #c8ffff;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      text-align: center;
+    }
+    .quiz-celebration.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .quiz-celebration.bubble {
+      animation: bubble 0.6s ease-in-out alternate;
+    }
+    .quiz-celebration::before {
+      content: '✨';
+      display: inline-block;
+      font-size: 1.2rem;
+    }
+    @keyframes bubble {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+    }
+    .quiz-options button {
+      width: 100%;
+      border-radius: 16px;
+      background: rgba(5, 12, 26, 0.95);
+      border: 1px solid rgba(68, 187, 255, 0.12);
+      color: var(--text);
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.24s ease;
+    }
+    .quiz-options button:hover { transform: translateY(-1px); background: rgba(11, 20, 38, 0.98); }
+    .quiz-result {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: var(--text-soft);
+    }
+    .footer-notes {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: rgba(231,247,255,0.62);
+    }
+    .matrix-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.18;
+    }
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(46, 242, 255, 0.22);
+      filter: blur(0.8px);
+      animation: float 10s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes float {
+      0% { transform: translateY(0) scale(0.95); opacity: 0.24; }
+      50% { transform: translateY(-18px) scale(1.05); opacity: 0.88; }
+      100% { transform: translateY(0) scale(0.95); opacity: 0.24; }
+    }
+    .radar {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      border-radius: 28px;
+      background: radial-gradient(circle at center, rgba(0,255,255,0.08), transparent 55%),
+        linear-gradient(180deg, rgba(2, 16, 34, 0.97), rgba(7, 15, 30, 0.98));
+      border: 1px solid rgba(42, 210, 255, 0.16);
+    }
+    .radar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 40px);
+      pointer-events: none;
+    }
+    .radar-wave {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 245, 255, 0.16);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.18);
+      animation: radar-sweep 5.6s linear infinite;
+    }
+    .radar-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 40px 40px, 20px 20px;
+      opacity: 0.24;
+    }
+    @keyframes radar-sweep {
+      0% { transform: rotate(0deg) scale(0.96); opacity: 1; }
+      100% { transform: rotate(360deg) scale(0.96); opacity: 1; }
+    }
+    .blink {
+      animation: blinkLight 2.5s infinite;
+    }
+    @keyframes blinkLight {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @media (max-width: 1080px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .advanced-grid { grid-template-columns: 1fr; }
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .page-shell { padding: 20px 18px 32px; }
+      .top-bar { flex-direction: column; align-items: stretch; }
+      .hero-copy { padding: 28px; }
+      .hero-panel { padding: 22px; }
+      .card { min-height: 150px; padding: 20px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .scanner-card, .intelligence-card, .quiz-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="matrix-canvas" id="matrixCanvas"></canvas>
+  <div class="page-shell">
+    <div class="top-bar">
+      <div class="brand-pill"><span></span>PhishGuard X AI</div>
+      <div style="display:flex;gap:14px;align-items:center;">Live Threat Feed <strong style="color:#78eeff;">ONLINE</strong></div>
+    </div>
+
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <h1>PhishGuard X AI</h1>
+        <p class="typewriter" id="typedText">Advanced AI-powered phishing intelligence platform.</p>
+        <div class="hero-actions">
+          <button class="button primary" onclick="document.getElementById('scanner').scrollIntoView({behavior:'smooth'})">Start Scan</button>
+          <button class="button" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">Threat Dashboard</button>
+        </div>
+        <div class="scan-status" style="margin-top:12px;">
+          <div class="status-pill"><span class="dot"></span>Realtime detection: <strong>AI neural engine</strong></div>
+          <div class="status-pill"><span class="dot"></span>Global threat stream connected</div>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="panel-header"><span>Secure console</span><span>Live AI threat matrix</span></div>
+        <div class="terminal-box" id="liveLogs"></div>
+        <div class="scan-ring"></div>
+        <div class="scan-ring"></div>
+        <div class="scan-ring"></div>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard">
+      <article class="card">
+        <h3>URLs Scanned</h3>
+        <div class="value" data-target="12845">0</div>
+        <div class="progress"><div class="progress-bar" data-width="92%"></div></div>
+        <div class="progress-note">Network hygiene at 92% completion.</div>
+      </article>
+      <article class="card">
+        <h3>Threats Blocked</h3>
+        <div class="value" data-target="982">0</div>
+        <div class="progress"><div class="progress-bar" data-width="78%"></div></div>
+        <div class="progress-note">Detected and neutralized in under 1.7s.</div>
+      </article>
+      <article class="card">
+        <h3>Live Cyber Attacks</h3>
+        <div class="value" data-target="16">0</div>
+        <div class="progress"><div class="progress-bar" data-width="64%"></div></div>
+        <div class="progress-note">Suspicious vectors actively monitored.</div>
+      </article>
+      <article class="card">
+        <h3>Detection Accuracy</h3>
+        <div class="value" data-target="99.6">0</div>
+        <div class="progress"><div class="progress-bar" data-width="99%"></div></div>
+        <div class="progress-note">AI confidence is at near-perfect accuracy.</div>
+      </article>
+      <article class="card">
+        <h3>Active Users</h3>
+        <div class="value" data-target="278">0</div>
+        <div class="progress"><div class="progress-bar" data-width="85%"></div></div>
+        <div class="progress-note">Global enterprise access and monitoring.</div>
+      </article>
+      <article class="card">
+        <h3>Zero-Day Threats</h3>
+        <div class="value" data-target="7">0</div>
+        <div class="progress"><div class="progress-bar" data-width="48%"></div></div>
+        <div class="progress-note">Realtime zero-day surveillance engaged.</div>
+      </article>
+    </section>
+
+    <section class="scanner-wrap" id="scanner">
+      <div class="scanner-card">
+        <h2>Advanced URL Scanner</h2>
+        <p>Analyze suspicious URLs instantly with AI-enhanced heuristics, brand spoofing detection, and live anomaly scoring.</p>
+        <input id="urlInput" class="scanner-input" type="text" placeholder="Enter URL to analyze e.g. https://example.com" value="http://www.y0utube.com" />
+        <div class="scanner-actions">
+          <button class="button primary" onclick="startScan()">Analyze</button>
+          <button class="button" onclick="clearScan()">Clear</button>
+        </div>
+        <div class="result-card" id="scanResult">
+          <div class="result-label">Awaiting input for threat analysis.</div>
+          <div class="result-tier" style="color: #66d8ff;">ENTER A URL TO BEGIN</div>
+          <div class="result-reason">PhishGuard X AI will provide a critical risk assessment with source analysis and attack vector prediction.</div>
+        </div>
+      </div>
+      <div class="advanced-grid">
+        <div class="intelligence-card">
+          <h2>Live Threat Intelligence</h2>
+          <p>PhishGuard X AI continuously ingests global phishing sources, vulnerability feeds, and threat chatter to keep attack detection current.</p>
+          <div class="radar">
+            <div class="radar-grid"></div>
+            <div class="radar-wave"></div>
+          </div>
+          <div class="feed-list" id="intelligenceFeed"></div>
+        </div>
+        <div class="quiz-card">
+          <h2>Phishing Awareness Quiz</h2>
+          <p>Test your knowledge with scenario-based questions designed to improve security awareness and reduce social engineering risk.</p>
+          <div class="quiz-tracker">
+          <span id="quizTracker">Question 1 of 10</span>
+          <span id="quizScore">Correct: 0</span>
+        </div>
+        <div class="quiz-celebration" id="quizCelebration" aria-live="polite">Ready to score your first correct answer.</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-result" id="quizResult">Select an answer to reveal the correct response.</div>
+        <div class="footer-notes">Tip: Hover or tap each option to inspect UI cues used by attackers.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const typedText = document.getElementById('typedText');
+    const liveLogs = document.getElementById('liveLogs');
+    const intelligenceFeed = document.getElementById('intelligenceFeed');
+    const scanResult = document.getElementById('scanResult');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizResult = document.getElementById('quizResult');
+    const quizTracker = document.getElementById('quizTracker');
+    const quizScore = document.getElementById('quizScore');
+    const quizCelebration = document.getElementById('quizCelebration');
+    const matrixCanvas = document.getElementById('matrixCanvas');
+
+    const logs = [
+      '[INIT] Neural phishing detector online.',
+      '[AI] Loading threat vector signatures...',
+      '[CORE] Securing telemetry mesh.',
+      '[NET] Connected to global threat stream.',
+      '[SCAN] Monitoring 24 enterprise endpoints.',
+      '[ALERT] New suspicious domain fingerprinted.',
+    ];
+
+    const threatFeed = [
+      { title: 'Credential spoofing', detail: 'Targeting finance portals in APAC.' },
+      { title: 'Brand impersonation', detail: 'Fake cloud login pages detected.' },
+      { title: 'Malware payload', detail: 'Email link uses masked redirect.' },
+      { title: 'Zero-day vector', detail: 'Phishing kit with new evasion technique.' },
+      { title: 'Domain typosquatting', detail: 'Suspicious lookalike URLs surfaced.' },
+    ];
+
+    const quizQuestions = [
+      {
+        question: 'Which URL is most likely malicious?',
+        options: [
+          'https://secure-login.apple.com',
+          'http://apple-secure-login.biz',
+          'https://apple.com',
+          'https://support.apple.com',
+        ],
+        correct: 1,
+        explanation: 'The typosquat domain uses a lookalike name and a suspicious TLD, a classic phishing tactic.',
+      },
+      {
+        question: 'What is a strong indicator of phishing?',
+        options: [
+          'Unexpected urgency in an email.',
+          'A trusted sender address.',
+          'A well-formatted invoice.',
+          'A company logo on the page.',
+        ],
+        correct: 0,
+        explanation: 'Urgency and pressure are common social engineering methods used by phishers.',
+      },
+      {
+        question: 'A secure site should usually have:',
+        options: [
+          'A padlock icon and HTTPS.',
+          'A shortened URL with no brand name.',
+          'Multiple popup windows.',
+          'A very similar domain to your bank.',
+        ],
+        correct: 0,
+        explanation: 'HTTPS and a valid certificate are baseline security indicators, though not guarantees of safety.',
+      },
+      {
+        question: 'Which item is least trustworthy in a phishing email?',
+        options: [
+          'A request to verify personal credentials immediately.',
+          'A link to your known company portal.',
+          'A message from your manager using company jargon.',
+          'An email with no spelling errors.',
+        ],
+        correct: 0,
+        explanation: 'Immediate credential requests are a classic phishing red flag, even if the message looks professional.',
+      },
+      {
+        question: 'What makes a URL likely to be counterfeit?',
+        options: [
+          'The domain name uses extra letters or numbers.',
+          'The URL is shorter than typical login URLs.',
+          'The domain is the exact official brand.',
+          'The page loads over HTTPS.',
+        ],
+        correct: 0,
+        explanation: 'Extra letters or numbers in a domain often indicate typosquatting aimed at deceiving users.',
+      },
+      {
+        question: 'Why is a generic greeting in an email suspicious?',
+        options: [
+          'It often means the sender does not have your real account details.',
+          'It shows the email is from a trusted automated system.',
+          'All official companies use generic greetings.',
+          'It indicates high-priority invoices.',
+        ],
+        correct: 0,
+        explanation: 'Legitimate businesses usually personalize security-sensitive messages, while phishing emails often use generic greetings.',
+      },
+      {
+        question: 'What should you do if a link looks suspicious?',
+        options: [
+          'Hover first to inspect the actual destination.',
+          'Click immediately to confirm it is safe.',
+          'Forward it to everyone in the team.',
+          'Reply asking for more details.',
+        ],
+        correct: 0,
+        explanation: 'Hovering to inspect the link target helps reveal malicious redirects without exposing credentials.',
+      },
+      {
+        question: 'A login page that asks for credit card information is:',
+        options: [
+          'Likely a phishing attempt.',
+          'Always safe if HTTPS is present.',
+          'A normal security procedure.',
+          'A sign of a premium service.',
+        ],
+        correct: 0,
+        explanation: 'Legitimate login pages rarely ask for credit card details during authentication; this is a common phishing trick.',
+      },
+      {
+        question: 'Why are typosquatted domains dangerous?',
+        options: [
+          'They mimic trusted brands to harvest credentials.',
+          'They provide faster loading times.',
+          'They are always owned by the actual brand.',
+          'They use strong encryption by default.',
+        ],
+        correct: 0,
+        explanation: 'Typosquatted domains are designed to deceive users into thinking they are visiting a legitimate site.',
+      },
+      {
+        question: 'If an email attachment is unexpected, you should:',
+        options: [
+          'Verify the sender through another channel before opening.',
+          'Open it to see if it contains useful information.',
+          'Download it immediately to prevent loss.',
+          'Share it with coworkers quickly.',
+        ],
+        correct: 0,
+        explanation: 'Unexpected attachments should be verified separately because they often contain malicious content.',
+      },
+      {
+        question: 'Which factor increases confidence in a site’s legitimacy?',
+        options: [
+          'A known company domain with an authentic certificate.',
+          'An email insisting you act now.',
+          'A URL containing unusual characters.',
+          'A page with no visible privacy policy.',
+        ],
+        correct: 0,
+        explanation: 'A known company domain and valid certificate are strong indicators of a legitimate site.',
+      },
+    ];
+
+    const scanHistory = [];
+    let logIndex = 0;
+
+    function typeWriter(text, element, speed=40) {
+      element.textContent = '';
+      const chars = text.split('');
+      let idx = 0;
+      const interval = setInterval(() => {
+        element.textContent += chars[idx++] || '';
+        if (idx >= chars.length) clearInterval(interval);
+      }, speed);
+    }
+
+    function addLogLine(message) {
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      line.innerHTML = message.replace(/(\[.*?\])/g, '<span>$1</span>');
+      liveLogs.appendChild(line);
+      liveLogs.scrollTop = liveLogs.scrollHeight;
+    }
+
+    function mountLiveLogs() {
+      logs.forEach((entry, idx) => {
+        setTimeout(() => addLogLine(entry), idx * 650);
+      });
+      setInterval(() => {
+        const entry = logs[Math.floor(Math.random() * logs.length)];
+        addLogLine(entry);
+      }, 5800);
+    }
+
+    function initDashboard() {
+      const counters = document.querySelectorAll('.card .value');
+      counters.forEach((counter) => {
+        const target = +counter.getAttribute('data-target');
+        const suffix = counter.textContent.includes('.') ? '' : '';
+        let current = 0;
+        const step = Math.max(1, Math.round(target / 85));
+        const interval = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            counter.textContent = target.toFixed(target % 1 ? 1 : 0) + suffix;
+            clearInterval(interval);
+          } else {
+            counter.textContent = target % 1 ? (current/10).toFixed(1) : current;
+          }
+        }, 28);
+      });
+      document.querySelectorAll('.progress-bar').forEach((bar) => {
+        const width = bar.getAttribute('data-width');
+        setTimeout(() => bar.style.width = width, 220);
+      });
+    }
+
+    function buildThreatFeed() {
+      const entries = threatFeed.slice(0, 4);
+      intelligenceFeed.innerHTML = entries.map(item => {
+        return `<div class="feed-item"><strong>${item.title}</strong><span>${item.detail}</span></div>`;
+      }).join('');
+      setInterval(() => {
+        const random = threatFeed[Math.floor(Math.random() * threatFeed.length)];
+        threatFeed.unshift(threatFeed.pop());
+        intelligenceFeed.innerHTML = threatFeed.slice(0, 4).map(item => `<div class="feed-item"><strong>${item.title}</strong><span>${item.detail}</span></div>`).join('');
+      }, 7600);
+    }
+
+    function buildQuiz() {
+      const q = quizQuestions[0];
+      quizOptions.innerHTML = q.options.map((option, index) => {
+        return `<button onclick="submitQuiz(${index})">${option}</button>`;
+      }).join('');
+      quizResult.innerHTML = `Question: ${q.question}`;
+    }
+
+    function submitQuiz(index) {
+      const q = quizQuestions[0];
+      if (index === q.correct) {
+        quizResult.innerHTML = `<strong>Correct.</strong> ${q.explanation}`;
+      } else {
+        quizResult.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+      }
+    }
+
+    function clearScan() {
+      document.getElementById('urlInput').value = '';
+      scanResult.innerHTML = `<div class="result-label">Awaiting input for threat analysis.</div>
+        <div class="result-tier" style="color: #66d8ff;">ENTER A URL TO BEGIN</div>
+        <div class="result-reason">PhishGuard X AI will provide a critical risk assessment with source analysis and attack vector prediction.</div>`;
+    }
+
+    function detectPhishing(url) {
+      const heuristics = [];
+      try {
+        if (!url.match(/^https?:\/\//i)) url = 'http://' + url;
+        const parsed = new URL(url);
+        const hostname = parsed.hostname.toLowerCase();
+        const path = parsed.pathname + parsed.search;
+        const domain = hostname.replace(/^www\./, '');
+
+        if (domain.includes('y0utube') || domain.includes('g00gle') || domain.includes('faceb00k')) {
+          heuristics.push('Suspected brand impersonation via character substitution.');
+        }
+        if (domain.match(/\d/)) {
+          heuristics.push('Numeric characters in domain may indicate typosquatting.');
+        }
+        if (domain.split('.').length > 3) {
+          heuristics.push('Deep domain levels may hide phishing redirects.');
+        }
+        if (parsed.protocol !== 'https:') {
+          heuristics.push('HTTP protocol used instead of HTTPS.');
+        }
+        if (domain.match(/secure|login|account|verify|webmail/) && !domain.endsWith('.com') && !domain.endsWith('.net')) {
+          heuristics.push('Login-style domain uses unusual suffix and suspicious keywords.');
+        }
+        if (path.length > 5 && path.match(/(verify|secure|account|login|update)/i)) {
+          heuristics.push('Path contains account validation keywords typical of phishing forms.');
+        }
+        if (domain.endsWith('.biz') || domain.endsWith('.xyz') || domain.endsWith('.info')) {
+          heuristics.push('Non-standard domain extension often used by threat actors.');
+        }
+        const safeTlds = ['.gov', '.edu', '.mil'];
+        if (safeTlds.some(tld => domain.endsWith(tld))) {
+          heuristics.push('High-value government/education domain detected.');
+        }
+
+        let level = 'Safe';
+        let color = '#6cff99';
+        if (heuristics.length >= 3) {
+          level = 'Critical';
+          color = '#ff6d84';
+        } else if (heuristics.length > 0) {
+          level = 'Suspicious';
+          color = '#f0c84b';
+        }
+        const score = Math.max(100 - heuristics.length * 23, 24);
+        return { url: parsed.href, hostname, level, color, heuristics, score };
+      } catch (error) {
+        return { url, hostname: '', level: 'Invalid', color:'#ffa0b8', heuristics: ['URL could not be parsed.'], score: 0 };
+      }
+    }
+
+    function startScan() {
+      const input = document.getElementById('urlInput').value.trim();
+      if (!input) { clearScan(); return; }
+      const result = detectPhishing(input);
+      const tone = result.level === 'Critical' ? '🚨 CRITICAL THREAT' : result.level === 'Suspicious' ? '⚠️ Suspicious' : '✅ Safe';
+      const reasons = result.heuristics.length ? result.heuristics.map(r => `<li>${r}</li>`).join('') : '<li>No suspicious indicators found.</li>';
+      scanResult.innerHTML = `
+        <div class="result-label">URL analyzed: <strong>${result.url}</strong></div>
+        <div class="result-tier" style="color: ${result.color};">${tone} — risk score ${result.score}%</div>
+        <div class="result-reason"><ul style="margin:0;padding-left:18px;line-height:1.7;">${reasons}</ul></div>
+      `;
+      addLogLine(
+        `[SCAN] ${result.level === 'Critical' ? '<span>ALERT</span>' : '<span>INFO</span>'} ${result.url} -> ${result.level} (${result.score}% confidence)`
+      );
+      scanHistory.push(result);
+      if (result.level === 'Critical') {
+        addLogLine('[AI] Immediate remediation recommended: block domain and quarantine traffic.');
+      }
+    }
+
+    function setupQuizCycle() {
+      let index = 0;
+      let score = 0;
+      let active = true;
+      const total = quizQuestions.length;
+      function updateTracker() {
+        quizTracker.textContent = `Question ${index + 1} of ${total}`;
+        quizScore.textContent = `Correct: ${score}`;
+      }
+      function showCelebration() {
+        quizCelebration.textContent = `Great job! Awareness score increased to ${score}.`;
+        quizCelebration.classList.add('active', 'bubble');
+        setTimeout(() => quizCelebration.classList.remove('bubble'), 600);
+        setTimeout(() => quizCelebration.classList.remove('active'), 2200);
+      }
+      function loadQuestion() {
+        active = true;
+        updateTracker();
+        const q = quizQuestions[index];
+        quizOptions.innerHTML = q.options.map((option, idx) => `<button onclick="quizSelect(${index},${idx})">${option}</button>`).join('');
+        quizResult.innerHTML = `Question: ${q.question}`;
+      }
+      window.quizSelect = (qi, selected) => {
+        if (!active) return;
+        active = false;
+        const q = quizQuestions[qi];
+        const correct = selected === q.correct;
+        if (correct) {
+          score += 1;
+        }
+        updateTracker();
+        quizResult.innerHTML = correct ? `<strong>Correct.</strong> ${q.explanation}` : `<strong>Incorrect.</strong> ${q.explanation}`;
+        const isLast = index === total - 1;
+        if (isLast) {
+          quizCelebration.textContent = `Quiz complete! Final score ${score} of ${total}.`;
+          quizCelebration.classList.add('active', 'bubble');
+          setTimeout(() => quizCelebration.classList.remove('bubble'), 600);
+          setTimeout(() => quizCelebration.classList.remove('active'), 3800);
+          setTimeout(() => {
+            index = 0;
+            score = 0;
+            quizCelebration.textContent = 'A new awareness round is ready. Stay vigilant.';
+            loadQuestion();
+          }, 4200);
+        } else {
+          index += 1;
+          setTimeout(loadQuestion, 2200);
+        }
+      };
+      loadQuestion();
+    }
+
+    function resizeCanvas() {
+      matrixCanvas.width = window.innerWidth;
+      matrixCanvas.height = window.innerHeight;
+    }
+
+    function drawMatrix() {
+      const ctx = matrixCanvas.getContext('2d');
+      const w = matrixCanvas.width;
+      const h = matrixCanvas.height;
+      const charSize = 16;
+      const columns = Math.floor(w / charSize);
+      const drops = Array.from({ length: columns }, () => Math.floor(Math.random() * h / charSize));
+      const letters = '01';
+
+      function animate() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(18, 241, 255, 0.65)';
+        ctx.font = `${charSize}px monospace`;
+        drops.forEach((y, i) => {
+          const text = letters.charAt(Math.floor(Math.random() * letters.length));
+          const x = i * charSize;
+          ctx.fillText(text, x, y * charSize);
+          drops[i] = y * charSize > h && Math.random() > 0.975 ? 0 : y + 1;
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function createParticles() {
+      const count = 16;
+      for (let i=0; i<count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 4;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.top = `${Math.random() * 100}%`;
+        p.style.animationDuration = `${Math.random() * 10 + 8}s`;
+        p.style.animationDelay = `${Math.random() * 4}s`;
+        document.body.appendChild(p);
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('DOMContentLoaded', () => {
+      typeWriter('Advanced AI-powered phishing intelligence platform.', typedText, 30);
+      mountLiveLogs();
+      initDashboard();
+      buildThreatFeed();
+      setupQuizCycle();
+      resizeCanvas();
+      drawMatrix();
+      createParticles();
+    });
+  </script>
+</body>
+</html>
